@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.0.5
+
+### Security & Docker Image Hardening
+- **Switch Runtime Image to `python:3.12-alpine`**: Replaced `python:3.12-slim` (Debian 13) with a multi-stage `python:3.12-alpine` build applying `apk upgrade --no-cache` and installing `tzdata`, eliminating base Debian OS vulnerabilities.
+- **Slim Runtime Python Environment**: Separated test dependencies (`pytest`, `httpx`) into a builder-only virtualenv and stripped `pip`, `setuptools`, and `wheel` from the runtime `/opt/venv` and base Python environment, removing packaging-tool CVEs and reducing image size.
+
 ## v0.0.4
 
 ### Features & Improvements
