@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.0.6
+
+### Fixes
+- **In-Place Container Auto-Update Compatibility (Dockhand / Synology NAS)**: Installed runtime Python packages directly into `/usr/local` (instead of `/opt/venv`) in `Dockerfile` so `uvicorn` remains at `/usr/local/bin/uvicorn` and the image keeps the default `PATH`, fixing container update failures when auto-updaters preserve the previous container's `PATH` environment variable.
+
 ## v0.0.5
 
 ### Security & Docker Image Hardening

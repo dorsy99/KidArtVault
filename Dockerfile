@@ -14,12 +14,7 @@ COPY backend/requirements.txt ./requirements.txt
 RUN python -m venv /opt/test-venv \
     && /opt/test-venv/bin/pip install -r requirements.txt \
     && grep -vE '^(pytest|httpx)([=<>~!]|$)' requirements.txt > requirements-runtime.txt \
-    && python -m venv /opt/venv \
-    && /opt/venv/bin/pip install -r requirements-runtime.txt \
-    && rm -rf /opt/venv/lib/python3.12/site-packages/pip* \
-              /opt/venv/lib/python3.12/site-packages/setuptools* \
-              /opt/venv/lib/python3.12/site-packages/wheel* \
-              /opt/venv/bin/pip*
+    && pip install --prefix=/install -r requirements-runtime.txt
 
 COPY backend/app ./app
 COPY backend/tests ./tests
@@ -31,7 +26,6 @@ FROM python:3.12-alpine AS runtime
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    PATH="/opt/venv/bin:$PATH" \
     DATA_DIR=/data \
     STATIC_DIR=/app/static \
     FORWARDED_ALLOW_IPS="127.0.0.1,::1"
@@ -48,7 +42,7 @@ RUN apk upgrade --no-cache \
     && addgroup -g 1000 -S kidart \
     && adduser -u 1000 -S -G kidart -h /home/kidart kidart
 
-COPY --from=backend-builder /opt/venv /opt/venv
+COPY --from=backend-builder /install /usr/local
 COPY backend/app ./app
 COPY --from=frontend-builder /build/dist ./static
 
